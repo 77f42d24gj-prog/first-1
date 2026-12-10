@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        * {margin:0;padding:0;box-sizing:border-box;}
+        body{height:100vh;background:#f4f7fa;display:flex;align-items:center;justify-content:center;}
+        .card{width:400px;background:#fff;padding:36px;border-radius:14px;box-shadow:0 2px 16px #00000015;}
+        h2{text-align:center;margin-bottom:28px;color:#222;}
+        .item{margin-bottom:18px;}
+        .item input{width:100%;padding:12px 14px;border:1px solid #ddd;border-radius:8px;font-size:15px;}
+        button{width:100%;padding:13px;background:#2563eb;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;}
+        .tip{margin-top:14px;text-align:center;color:#f04444;font-size:14px;}
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>用户登录</h2>
+    <div class="item">
+        <input id="phone" placeholder="手机号">
+    </div>
+    <div class="item">
+        <input id="code" placeholder="验证码">
+    </div>
+    <button onclick="userLogin()">登录</button>
+    <div class="tip" id="msg"></div>
+</div>
+
+<script>
+    const baseUrl = "http://localhost:8090";
+    const msgDom = document.getElementById("msg");
+
+    function showTip(text){
+        msgDom.innerText = text;
+    }
+
+    async function userLogin(){
+        const phone = document.getElementById("phone").value.trim();
+        const code = document.getElementById("code").value.trim();
+        showTip("");
+        if(!phone || !code){
+            showTip("手机号、验证码不能为空");
+            return;
+        }
+        try{
+            const res = await axios.post(baseUrl + "/user/login",{phone,code});
+            const resp = res.data;
+            if(resp.code === 1){
+                localStorage.setItem("userToken",resp.data.token);
+                showTip("✅登录成功");
+                setTimeout(()=>{
+                    location.href = "/user-index.html";
+                }, 600);
+            }else{
+                showTip(resp.msg);
+            }
+        }catch(err){
+            showTip("请求异常");
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台登录</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{height:100vh;background:#f5f7fa;display:flex;align-items:center;justify-content:center;}
+        .card{width:420px;background:#fff;padding:36px;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,0.1);}
+        h2{text-align:center;margin-bottom:28px;}
+        .item{margin-bottom:18px;}
+        .item input{width:100%;padding:12px 14px;border:1px solid #ddd;border-radius:8px;font-size:15px;}
+        button{width:100%;padding:13px;background:#2b78e4;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;}
+        .tip{margin-top:14px;text-align:center;font-size:14px;}
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>管理后台登录</h2>
+    <div class="item">
+        <input id="username" placeholder="账号" value="admin">
+    </div>
+    <div class="item">
+        <input id="password" type="password" placeholder="密码">
+    </div>
+    <button onclick="login()">登录</button>
+    <div class="tip" id="msg"></div>
+</div>
+
+<script>
+    const baseUrl = "http://localhost:8090";
+
+    async function login(){
+        let username = document.getElementById("username").value.trim();
+        let password = document.getElementById("password").value.trim();
+        const msgDom = document.getElementById("msg");
+        msgDom.innerText = "";
+
+        try{
+            const res = await axios.post(baseUrl + "/admin/login", {username, password});
+            const resp = res.data;
+
+            if(resp.code === 1){
+                // 后端返回 data 直接是 token 字符串
+                localStorage.setItem("adminToken", resp.data);
+                msgDom.innerHTML = "<span style='color:green'>✅登录成功，token已保存</span>";
+                location.href = "/admin-index.html";
+            }else{
+                msgDom.innerHTML = "<span style='color:red'>"+resp.msg+"</span>";
+            }
+        }catch(err){
+            // 从后端错误响应里取 msg，而不是写死“请求异常”
+            const errMsg = err.response && err.response.data && err.response.data.msg
+                ? err.response.data.msg
+                : "请求异常";
+            msgDom.innerHTML = "<span style='color:red'>"+errMsg+"</span>";
+        }
+    }
+</script>
+</body>
+</html>

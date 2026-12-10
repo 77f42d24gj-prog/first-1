@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh‑CN">
+<head>
+    <meta charset="UTF‑8">
+    <meta name="viewport" content="width=device‑width,initial‑scale=1.0,maximum‑scale=1.0,user‑scalable=no">
+    <title>购物车</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <style>
+        *{margin:0;padding:0;box‑sizing:border‑box;}
+        body{background:#f5f5f5;padding‑bottom:70px;}
+        .header{background:#fff;padding:14px;text‑align:center;font‑size:18px;font‑weight:bold;}
+        .item{background:#fff;margin:8px 10px;border‑radius:10px;padding:12px;display:flex;align‑items:center;}
+        .name{flex:1;font‑size:16px;}
+        .price{color:red;margin‑right:12px;}
+        .num‑ctrl{display:flex;gap:8px;}
+        .bottom‑bar{position:fixed;bottom:0;left:0;right:0;height:60px;background:#fff;display:flex;align‑items:center;padding:0 12px;border‑top:1px solid #ddd;}
+        .total{flex:1;}
+        .submit{background:#ff4d4f;color:#fff;padding:8px 22px;border‑radius:20px;cursor:pointer;}
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="header">🛒购物车</div>
+    <div v‑for="item in cartList" class="item" :key="item.id">
+        <div class="name">{{item.name}}</div>
+        <div class="price">¥{{item.price}}</div>
+        <div class="num‑ctrl">
+            <button>‑</button>
+            <span>{{item.num}}</span>
+            <button>+</button>
+        </div>
+    </div>
+    <div class="bottom‑bar">
+        <div class="total">合计：¥886</div>
+        <div class="submit" @click="goOrder">去结算</div>
+    </div>
+</div>
+<script>
+    new Vue({
+        el:'#app',
+        data(){
+            return {
+                cartList:[
+                    {id:1,name:"老火靓汤",price:498,num:1},
+                    {id:2,name:"烤乳猪",price:388,num:1}
+                ]
+            }
+        },
+        mounted(){
+            if(!localStorage.getItem("userToken")) location.href="/user‑login.html";
+        },
+        methods:{
+            goOrder(){
+                location.href="user‑order.html";
+            }
+        }
+    })
+</script>
+</body>
+</html>

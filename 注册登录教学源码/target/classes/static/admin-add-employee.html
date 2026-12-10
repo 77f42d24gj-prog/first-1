@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新增员工账号</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{height:100vh;background:#f5f7fa;display:flex;align-items:center;justify-content:center;}
+        .box{width:420px;background:#fff;padding:30px;border-radius:12px;box-shadow:0 2px 12px #00000015;}
+        h2{text-align:center;margin-bottom:24px;}
+        input{width:100%;padding:10px 12px;margin-bottom:14px;border:1px solid #ddd;border-radius:6px;font-size:15px;}
+        button{width:100%;padding:11px;border:none;border-radius:6px;background:#28a745;color:#fff;font-size:16px;cursor:pointer;}
+        .tip{margin-top:12px;text-align:center;font-size:14px;}
+        .red{color:red;}
+        .green{color:green;}
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>新增员工账号</h2>
+    <input id="username" placeholder="账号">
+    <input id="password" type="password" placeholder="密码：≥8位，大小写+特殊字符">
+    <input id="name" placeholder="姓名">
+    <input id="phone" placeholder="手机号">
+    <input id="role" placeholder="角色：EMPLOYEE" value="EMPLOYEE">
+    <button onclick="addEmployee()">创建账号</button>
+    <div class="tip" id="msg"></div>
+</div>
+
+<script>
+    const msgDom = document.getElementById("msg");
+    // 密码正则 和后端保持一致
+    const pwdReg = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{8,}$/;
+
+    async function addEmployee(){
+        const token = localStorage.getItem("adminToken");
+        if(!token){
+            msgDom.className = "tip red";
+            msgDom.innerText = "请先登录！";
+            location.href="/admin-login.html";
+            return;
+        }
+
+        const data = {
+            username: document.getElementById("username").value.trim(),
+            password: document.getElementById("password").value.trim(),
+            name: document.getElementById("name").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            role: document.getElementById("role").value.trim()
+        };
+
+        // 前端先校验密码
+        if(!pwdReg.test(data.password)){
+            msgDom.className = "tip red";
+            msgDom.innerText = "密码不符合规则：不少于8位，包含大小写字母、特殊字符";
+            return;
+        }
+
+        msgDom.innerText = "";
+        try{
+            const res = await axios.post("http://localhost:8090/admin/employee", data, {
+                headers: {
+                    token: token
+                }
+            });
+            if(res.data.code === 1){
+                msgDom.className = "tip green";
+                msgDom.innerText = "✅账号创建成功";
+            }else{
+                msgDom.className = "tip red";
+                msgDom.innerText = res.data.msg;
+            }
+        }catch(err){
+            msgDom.className = "tip red";
+            if(err.response?.data?.msg){
+                msgDom.innerText = err.response.data.msg;
+            }else{
+                msgDom.innerText = "创建失败";
+            }
+        }
+    }
+</script>
+</body>
+</html>

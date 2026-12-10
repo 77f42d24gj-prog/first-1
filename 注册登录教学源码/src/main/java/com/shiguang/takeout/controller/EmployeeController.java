@@ -1,46 +1,129 @@
 package com.shiguang.takeout.controller;
 
+import com.shiguang.takeout.common.BusinessException;
 import com.shiguang.takeout.common.Result;
+import com.shiguang.takeout.dto.EmployeeAddDTO;
 import com.shiguang.takeout.entity.Employee;
+import com.shiguang.takeout.mapper.EmployeeMapper;
 import com.shiguang.takeout.service.EmployeeService;
+import com.shiguang.takeout.vo.EmployeeVO;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+import com.shiguang.takeout.common.PageResult;
 
-/**
- * 管理端账号创建接口
- *
- * 这就是管理端的「注册」入口：由已登录的管理员在后台新增一个员工账号。
- * 和用户端的自助注册不同 —— 管理端不允许自己注册自己，
- * 只能由已有管理员开通，这是权限上的基本要求。
- *
- * 这个接口需要令牌（不在 excludePathPatterns 里），
- * 所以它也顺带演示了「带令牌才能调用受保护接口」。
- */
+import java.util.List;
+
+
+
+import java.time.LocalDateTime;
+import java.util.stream.Collectors;
+
 @RestController
-@RequestMapping("/admin")
+@RequestMapping("/admin/employee")
 @RequiredArgsConstructor
 public class EmployeeController {
 
-    private final EmployeeService employeeService;
+    private final EmployeeMapper employeeMapper;
+    private final BCryptPasswordEncoder passwordEncoder;
 
     /**
-     * 新增员工账号
-     *
-     * 请求体示例：
-     * {
-     *   "username": "wangwu",
-     *   "password": "123456",
-     *   "name": "王五",
-     *   "phone": "13800000002",
-     *   "role": "EMPLOYEE"
-     * }
+     * 新增员工
      */
-    @PostMapping("/employee")
-    public Result<Void> save(@RequestBody Employee employee) {
-        employeeService.save(employee);
-        return Result.success("账号创建成功", null);
+    @PostMapping
+    public Result<String> add(@RequestBody EmployeeAddDTO dto) {
+        int count = employeeMapper.countByUsername(dto.getUsername(), null);
+        if (count > 0) {
+            throw new BusinessException("账号已存在，请更换");
+        }
+        Employee emp = new Employee();
+        emp.setUsername(dto.getUsername());
+        emp.setName(dto.getName());
+        emp.setPassword(passwordEncoder.encode(dto.getPassword()));
+        emp.setPhone(dto.getPhone());
+        emp.setRole(dto.getRole());
+        emp.setStatus(1);
+        emp.setCreateTime(LocalDateTime.now());
+        emp.setUpdateTime(LocalDateTime.now());
+        employeeMapper.insert(emp);
+        return Result.success("账号创建成功");
     }
+
+    /**
+     * 员工分页查询（原生limit，无PageHelper）
+     */
+    @GetMapping("/page")
+    public Result<PageResult<EmployeeVO>> page(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String name
+    ) {
+        int start = (pageNum - 1) * pageSize;
+        List<Employee> empList = employeeMapper.pageQueryLimit(name, start, pageSize);
+        long total = employeeMapper.countQuery(name);
+
+        List<EmployeeVO> voList = empList.stream().map(emp -> {
+            EmployeeVO vo = new EmployeeVO();
+            vo.setId(emp.getId());
+            vo.setUsername(emp.getUsername());
+            vo.setName(emp.getName());
+            vo.setPhone(emp.getPhone());
+            vo.setRole(emp.getRole());
+            vo.setStatus(emp.getStatus());
+            vo.setCreateTime(emp.getCreateTime());
+            vo.setUpdateTime(emp.getUpdateTime());
+            return vo;
+        }).collect(Collectors.toList());
+
+        PageResult<EmployeeVO> pageResult = new PageResult<>();
+        pageResult.setRows(voList);
+        pageResult.setTotal(total);
+        return Result.success(pageResult);
+    }
+
+    /**
+     * 根据id查询员工（回显，用于修改）
+     */
+    // ① 类上面
+    @RestController
+    @RequestMapping("/admin/employee")
+    public class employeeController {
+        private final EmployeeService employeeService;
+
+        public employeeController(EmployeeService employeeService) {
+            this.employeeService = employeeService;
+        }
+
+        // ② 方法
+        @GetMapping("/{id}")
+        public Result<Employee> getById(@PathVariable Long id) {  //③
+            return Result.success(employeeService.getById(id));  //④
+        }
+    }
+
+
+
+    /**
+     * 修改员工信息
+     */
+    @PutMapping
+    public Result<String> update(@RequestBody Employee employee) {
+        employee.setUpdateTime(LocalDateTime.now());
+        employeeMapper.update(employee);
+        return Result.success("修改成功");
+    }
+
+    /**
+     * 启用/禁用员工状态
+     */
+    @PostMapping("/status/{status}")
+    public Result<String> changeStatus(@PathVariable Integer status, @RequestParam Long id) {
+        Employee emp = new Employee();
+        emp.setId(id);
+        emp.setStatus(status);
+        emp.setUpdateTime(LocalDateTime.now());
+        employeeMapper.update(emp);
+        return Result.success(status == 1 ? "启用成功" : "禁用成功");
+    }
+
 }

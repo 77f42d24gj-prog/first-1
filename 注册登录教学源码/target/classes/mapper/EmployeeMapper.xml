@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shiguang.takeout.mapper.EmployeeMapper">
+
+    <select id="selectByUsername" resultType="com.shiguang.takeout.entity.Employee">
+        select * from employee where username = #{username}
+    </select>
+
+    <select id="getByUsername" resultType="com.shiguang.takeout.entity.Employee">
+        select * from employee where username = #{username}
+    </select>
+
+    <select id="getById" resultType="com.shiguang.takeout.entity.Employee">
+        select id,username,name,phone,role,status,create_time,update_time
+        from employee where id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO employee (username,name,password,phone,role,status,create_time,update_time)
+        VALUES (#{username},#{name},#{password},#{phone},#{role},#{status},#{createTime},#{updateTime})
+    </insert>
+
+    <select id="pageQueryLimit" resultType="com.shiguang.takeout.entity.Employee">
+        SELECT id,username,name,phone,role,status,create_time,update_time
+        FROM employee
+        <where>
+            <if test="name != null and name != ''">
+                name LIKE CONCAT('%',#{name},'%')
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{start},#{pageSize}
+    </select>
+
+    <select id="countQuery" resultType="long">
+        SELECT COUNT(*) FROM employee
+        <where>
+            <if test="name != null and name != ''">
+                name LIKE CONCAT('%',#{name},'%')
+            </if>
+        </where>
+    </select>
+
+    <update id="update">
+        UPDATE employee
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="role != null">role = #{role},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = #{updateTime}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="countByUsername" resultType="int">
+        SELECT COUNT(*) FROM employee WHERE username = #{username}
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+</mapper>

@@ -1,86 +1,78 @@
 package com.shiguang.takeout.controller;
 
-import com.shiguang.takeout.common.BaseContext;
+import com.shiguang.takeout.common.BusinessException;
+import com.shiguang.takeout.common.JwtUtil;
 import com.shiguang.takeout.common.Result;
+import com.shiguang.takeout.common.ResultCode;
 import com.shiguang.takeout.dto.AdminLoginDTO;
-import com.shiguang.takeout.dto.PasswordDTO;
 import com.shiguang.takeout.entity.Employee;
-import com.shiguang.takeout.service.EmployeeService;
-import com.shiguang.takeout.vo.AdminLoginVO;
-import jakarta.validation.Valid;
+import com.shiguang.takeout.mapper.EmployeeMapper;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * 管理端认证接口
- *
- * Controller 的职责很薄：
- *   收参数 → 调 service → 包成 Result 返回
- * 业务判断全部放在 service 里，这样以后做定时任务、消息处理也能复用同一套逻辑。
- */
 @RestController
 @RequestMapping("/admin")
 @RequiredArgsConstructor
 public class AdminAuthController {
 
-    private final EmployeeService employeeService;
+    private final EmployeeMapper employeeMapper;
+    private final JwtUtil jwtUtil;
+    private final BCryptPasswordEncoder passwordEncoder;
 
-    /**
-     * 登录
-     *
-     * @Valid 触发 AdminLoginDTO 上的 @NotBlank 校验，
-     *        不通过会抛异常，被 GlobalExceptionHandler 接住转成 Result.error。
-     */
+    private final Map<String, Integer> failCountMap = new ConcurrentHashMap<>();
+    private final Map<String, Long> lockTimeMap = new ConcurrentHashMap<>();
+
+    private static final int MAX_FAIL = 5;
+    private static final long LOCK_DURATION = 5 * 60 * 1000L;
+
     @PostMapping("/login")
-    public Result<AdminLoginVO> login(@RequestBody @Valid AdminLoginDTO dto) {
-        return Result.success("登录成功", employeeService.login(dto));
-    }
+    public Result<String> login(@RequestBody AdminLoginDTO dto) {
+        String username = dto.getUsername();
+        long now = System.currentTimeMillis();
 
-    /**
-     * 退出登录
-     *
-     * 这里什么也不做 —— 这是 JWT 方案的一个特点：
-     *   服务端不保存任何会话状态，所以「退出」只是前端把 localStorage 里的令牌删掉。
-     *
-     * 代价是：令牌在有效期内（7 天）依然能用。
-     * 要做到「点了退出就立刻失效」，需要引入 Redis 黑名单或用户级版本号。
-     * 这个接口保留下来，是为了让前端的调用语义完整，也方便以后接黑名单。
-     */
-    @PostMapping("/logout")
-    public Result<Void> logout() {
-        return Result.success();
-    }
+        // 参数校验：账号为空
+        if (username == null || username.trim().isEmpty()) {
+            throw new BusinessException(ResultCode.BAD_REQUEST);
+        }
 
-    /**
-     * 查当前登录人
-     *
-     * 注意：这个方法能执行，说明拦截器已经验签通过，
-     *       并且把 id 写进了 BaseContext。
-     */
-    @GetMapping("/info")
-    public Result<Map<String, Object>> info() {
-        Employee employee = employeeService.getById(BaseContext.getCurrentId());
-        Map<String, Object> map = new HashMap<>();
-        map.put("id", employee.getId());
-        map.put("username", employee.getUsername());
-        map.put("name", employee.getName());
-        map.put("role", employee.getRole());
-        map.put("phone", employee.getPhone());
-        return Result.success(map);
-    }
+        // 判断锁定
+        if (lockTimeMap.containsKey(username)) {
+            Long lockEnd = lockTimeMap.get(username);
+            if (now < lockEnd) {
+                throw new BusinessException(ResultCode.ACCOUNT_LOCKED);
+            } else {
+                lockTimeMap.remove(username);
+                failCountMap.remove(username);
+            }
+        }
 
-    /**
-     * 修改密码
-     *
-     * 当前登录人 id 从 BaseContext 取，而不是从请求参数取 ——
-     * 如果让前端传 id，用户就能改成别人的密码。
-     */
-    @PutMapping("/password")
-    public Result<Void> changePassword(@RequestBody @Valid PasswordDTO dto) {
-        employeeService.changePassword(BaseContext.getCurrentId(), dto);
-        return Result.success("密码修改成功，请重新登录", null);
+        Employee emp = employeeMapper.selectByUsername(username);
+        if (emp == null || !passwordEncoder.matches(dto.getPassword(), emp.getPassword())) {
+            int count = failCountMap.getOrDefault(username, 0) + 1;
+            failCountMap.put(username, count);
+
+            if (count >= MAX_FAIL) {
+                lockTimeMap.put(username, now + LOCK_DURATION);
+                failCountMap.remove(username);
+                throw new BusinessException(ResultCode.ACCOUNT_LOCKED);
+            }
+            String tip = "密码错误，剩余可尝试次数：" + (MAX_FAIL - count);
+            throw new BusinessException(ResultCode.PASSWORD_ERROR, tip);
+        }
+
+        // 登录成功，清空计数
+        failCountMap.remove(username);
+        lockTimeMap.remove(username);
+        String token = jwtUtil.createAdminToken(emp.getId(), emp.getUsername(), emp.getName());
+
+        // 重点：用 Result 的成功方法，返回 code=200
+        return Result.taskSuccess(token);
     }
 }

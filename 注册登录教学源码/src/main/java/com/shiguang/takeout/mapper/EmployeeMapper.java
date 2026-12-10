@@ -2,6 +2,7 @@ package com.shiguang.takeout.mapper;
 
 import com.shiguang.takeout.entity.Employee;
 import org.apache.ibatis.annotations.Param;
+import java.util.List;
 
 /**
  * 员工账号数据访问
@@ -14,18 +15,32 @@ import org.apache.ibatis.annotations.Param;
  */
 public interface EmployeeMapper {
 
+    Employee selectByUsername(String username);
+
     /** 按登录账号查（登录的第一步） */
     Employee getByUsername(@Param("username") String username);
 
     /** 按 id 查（拿到令牌后查当前登录人信息） */
     Employee getById(@Param("id") Long id);
 
+
     /** 新增账号，注册时把 BCrypt 哈希写进去 */
     int insert(Employee employee);
+
+    /**
+     * 分页查询员工（limit分页）
+     */
+    List<Employee> pageQueryLimit(@Param("name") String name, @Param("start") int start, @Param("pageSize") int pageSize);
+
+    /**
+     * 查询总条数
+     */
+    long countQuery(@Param("name") String name);
 
     /** 动态更新，只更新传了值的字段（改密码时只传 id + password） */
     int update(Employee employee);
 
     /** 统计同名账号数量，用于注册时的账号查重 */
     int countByUsername(@Param("username") String username, @Param("excludeId") Long excludeId);
+
 }

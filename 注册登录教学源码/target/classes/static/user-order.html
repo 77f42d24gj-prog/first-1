@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh‑CN">
+<head>
+    <meta charset="UTF‑8">
+    <meta name="viewport" content="width=device‑width,initial‑scale=1.0,maximum‑scale=1.0,user‑scalable=no">
+    <title>确认下单</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <style>
+        *{margin:0;padding:0;box‑sizing:border‑box;}
+        body{background:#f5f5f5;padding‑bottom:70px;}
+        .header{background:#fff;padding:14px;text‑align:center;font‑size:18px;font‑weight:bold;}
+        .addr{background:#fff;margin:8px 10px;border‑radius:10px;padding:14px;}
+        .item{background:#fff;margin:8px 10px;border‑radius:10px;padding:12px;display:flex;}
+        .name{flex:1;}
+        .bottom‑bar{position:fixed;bottom:0;left:0;right:0;height:60px;background:#fff;display:flex;align‑items:center;padding:0 12px;border‑top:1px solid #ddd;}
+        .total{flex:1;}
+        .pay{background:#ff4d4f;color:#fff;padding:8px 22px;border‑radius:20px;cursor:pointer;}
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="header">确认订单</div>
+    <div class="addr">
+        <div>收货地址：北京市xxx</div>
+        <div>联系人：张三 13800001111</div>
+    </div>
+    <div class="item">
+        <div class="name">老火靓汤 ×1</div>
+        <div>¥498</div>
+    </div>
+    <div class="item">
+        <div class="name">烤乳猪 ×1</div>
+        <div>¥388</div>
+    </div>
+    <div class="bottom‑bar">
+        <div class="total">实付：¥886</div>
+        <div class="pay" @click="submitOrder">提交订单</div>
+    </div>
+</div>
+<script>
+    new Vue({
+        el:'#app',
+        mounted(){
+            if(!localStorage.getItem("userToken")) location.href="/user‑login.html";
+        },
+        methods:{
+            submitOrder(){
+                alert("下单成功！");
+                location.href="user‑index.html";
+            }
+        }
+    })
+</script>
+</body>
+</html>
