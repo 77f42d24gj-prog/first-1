@@ -183,6 +183,28 @@ token: {{adminToken}}
 GET {{host}}/admin/employee/3
 token: eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTY4ODczMzUsImV4cCI6MTc5NzQ5MjEzNX0.BiQOpWgdT6vVuhoP1jHdRcif5sbllJ4MIeTtQvPbj7s
 
+### 19. 多条件列表查询
+# 不带参数：全部员工
+GET {{host}}/admin/employees
+token: eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTczMjQ0NTAsImV4cCI6MTc5NzkyOTI1MH0.UANffp96RZ9eC5jOczmeSQ68pr8cXjH5Fz8G4NlXdLs
 
+###带姓名模糊
+GET {{host}}/admin/employees?name=王
+token: eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTczMjQ0NTAsImV4cCI6MTc5NzkyOTI1MH0.UANffp96RZ9eC5jOczmeSQ68pr8cXjH5Fz8G4NlXdLs
+
+###带状态筛选（status=0 停用，status=1启用）
+GET {{host}}/admin/employees?status=0
+token: eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTczMjQ0NTAsImV4cCI6MTc5NzkyOTI1MH0.UANffp96RZ9eC5jOczmeSQ68pr8cXjH5Fz8G4NlXdLs
+
+###同时两个条件
+GET {{host}}/admin/employees?name=王&status=1
+token: eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTczMjQ0NTAsImV4cCI6MTc5NzkyOTI1MH0.UANffp96RZ9eC5jOczmeSQ68pr8cXjH5Fz8G4NlXdLs
+
+### 20. 批量停用员工
+PUT {{host}}/admin/employees/disable
+Content-Type: application/json
+token: eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTczMjQ0NTAsImV4cCI6MTc5NzkyOTI1MH0.UANffp96RZ9eC5jOczmeSQ68pr8cXjH5Fz8G4NlXdLs
+
+[3,5]
 
 

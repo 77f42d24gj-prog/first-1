@@ -1,29 +1,31 @@
 package com.shiguang.takeout.common;
 
-/**
- * 业务异常
- */
 public class BusinessException extends RuntimeException {
     private ResultCode resultCode;
+    private String msg;
 
-    // 原有构造：只传消息
-    public BusinessException(String message) {
-        super(message);
+    public BusinessException(String msg) {
+        super(msg);
+        this.msg = msg;
     }
 
-    // 接收 ResultCode 枚举，使用枚举自带 msg
     public BusinessException(ResultCode resultCode) {
         super(resultCode.getMsg());
         this.resultCode = resultCode;
+        this.msg = resultCode.getMsg();
     }
 
-    // 新增：枚举code + 自定义提示文字（用来拼接剩余次数）
-    public BusinessException(ResultCode resultCode, String message) {
-        super(message);
+    public BusinessException(ResultCode resultCode, String msg) {
+        super(msg);
         this.resultCode = resultCode;
+        this.msg = msg;
     }
 
     public ResultCode getResultCode() {
         return resultCode;
+    }
+
+    public String getMsg() {
+        return msg;
     }
 }

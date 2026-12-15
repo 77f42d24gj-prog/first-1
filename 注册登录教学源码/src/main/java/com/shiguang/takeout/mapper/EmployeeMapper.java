@@ -23,7 +23,6 @@ public interface EmployeeMapper {
     /** 按 id 查（拿到令牌后查当前登录人信息） */
     Employee getById(@Param("id") Long id);
 
-
     /** 新增账号，注册时把 BCrypt 哈希写进去 */
     int insert(Employee employee);
 
@@ -43,4 +42,8 @@ public interface EmployeeMapper {
     /** 统计同名账号数量，用于注册时的账号查重 */
     int countByUsername(@Param("username") String username, @Param("excludeId") Long excludeId);
 
+    List<Employee> listByCond(@Param("name") String name, @Param("status") Integer status);
+
+    // 新增：批量停用，把 status 设置为 0
+    void batchDisable(@Param("idList") List<Long> idList);
 }

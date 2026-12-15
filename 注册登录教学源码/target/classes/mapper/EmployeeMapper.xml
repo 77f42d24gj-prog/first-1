@@ -63,4 +63,31 @@
         </if>
     </select>
 
+    <!-- 多条件查询：姓名name模糊 + 状态status精确 -->
+    <select id="listByCond" resultType="com.shiguang.takeout.entity.Employee">
+        SELECT id,username,name,phone,role,status,create_time,update_time
+        FROM employee
+        <where>
+            <if test="name != null and name != ''">
+                name LIKE CONCAT('%',#{name},'%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 批量停用，status设为0 -->
+    <update id="batchDisable">
+        UPDATE employee
+        SET status = 0
+        <where>
+            id IN
+            <foreach collection="idList" item="item" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </where>
+    </update>
+
 </mapper>

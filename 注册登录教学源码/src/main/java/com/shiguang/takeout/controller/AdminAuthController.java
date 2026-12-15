@@ -73,6 +73,6 @@ public class AdminAuthController {
         String token = jwtUtil.createAdminToken(emp.getId(), emp.getUsername(), emp.getName());
 
         // 重点：用 Result 的成功方法，返回 code=200
-        return Result.taskSuccess(token);
+        return Result.success(token);
     }
 }

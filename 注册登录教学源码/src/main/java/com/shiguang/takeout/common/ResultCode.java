@@ -11,7 +11,6 @@ public enum ResultCode {
     PASSWORD_ERROR(4001, "密码错误"),
     ACCOUNT_LOCKED(4002, "账号已锁定，请5分钟后重试");
 
-
     private Integer code;
     private String msg;
 }

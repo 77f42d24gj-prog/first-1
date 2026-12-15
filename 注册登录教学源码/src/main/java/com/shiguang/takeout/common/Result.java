@@ -17,14 +17,7 @@ public class Result<T> {
         return r;
     }
 
-    // 新增：登录专用，返回 code=200
-    public static <T> Result<T> taskSuccess(T data) {
-        Result<T> r = new Result<>();
-        r.setCode(ResultCode.SUCCESS.getCode());
-        r.setMsg(ResultCode.SUCCESS.getMsg());
-        r.setData(data);
-        return r;
-    }
+
 
     public static <T> Result<T> error(String msg) {
         Result<T> r = new Result<>();

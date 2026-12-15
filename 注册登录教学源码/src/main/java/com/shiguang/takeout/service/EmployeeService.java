@@ -12,6 +12,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
+
 /**
  * 管理端账号业务：登录、新增账号、改密码
  */
@@ -121,5 +123,14 @@ public class EmployeeService {
         update.setId(id);
         update.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         employeeMapper.update(update);
+    }
+
+    // ========= 作业新增的两个方法 =========
+    public List<Employee> listByCond(String name, Integer status) {
+        return employeeMapper.listByCond(name, status);
+    }
+
+    public void batchDisable(List<Long> ids) {
+        employeeMapper.batchDisable(ids);
     }
 }
