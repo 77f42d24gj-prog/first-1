@@ -22,10 +22,10 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     /**
      * BCrypt 密码加密器
-     *
+
      * 为什么用 Bean 而不是每次 new？
      *   BCrypt 内部有个「强度」参数（默认 10），Bean 化之后全项目统一，也方便以后调参。
-     *
+
      * 注意：这里只引入了 spring-security-crypto 这个加密工具包，
      * 没有引入完整的 Spring Security 过滤链 —— 我们自己做登录，不需要那套框架。
      */
@@ -36,7 +36,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     /**
      * 注册两个拦截器
-     *
+
      * 关键在 excludePathPatterns：只有「还没登录就必须能访问」的接口才排除，
      * 其余一律要令牌。宁可多拦，不可漏拦。
      */
